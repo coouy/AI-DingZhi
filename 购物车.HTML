@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>购物车 - AI服装定制系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+        
+        /* 顶部导航栏 */
+        .navbar {
+            background-color: #f0f2f5;
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4a90e2;
+        }
+        
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+        
+        .nav-links li {
+            margin: 0 15px;
+        }
+        
+        .nav-links a {
+            text-decoration: none;
+            color: #555;
+            font-size: 16px;
+            transition: color 0.3s;
+        }
+        
+        .nav-links a:hover {
+            color: #4a90e2;
+        }
+        
+        .user-actions {
+            display: flex;
+            align-items: center;
+        }
+        
+        .search-box {
+            padding: 8px 15px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            margin-right: 15px;
+            width: 200px;
+        }
+        
+        .login-btn {
+            background-color: #4a90e2;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .login-btn:hover {
+            background-color: #357ae8;
+        }
+        
+        /* 主要内容区域 */
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        
+        .page-title {
+            font-size: 24px;
+            color: #4a90e2;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f2f5;
+        }
+        
+        /* 购物车表格 */
+        .cart-table {
+            width: 100%;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+        
+        .cart-table th,
+        .cart-table td {
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .cart-table thead {
+            background-color: #f0f2f5;
+        }
+        
+        .cart-table th {
+            font-weight: bold;
+            color: #555;
+        }
+        
+        .cart-table tbody tr {
+            border-bottom: 1px solid #eee;
+        }
+        
+        .cart-table tbody tr:last-child {
+            border-bottom: none;
+        }
+        
+        .product-info {
+            display: flex;
+            align-items: center;
+            text-align: left;
+        }
+        
+        .product-image {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-right: 15px;
+        }
+        
+        .product-details h3 {
+            margin-bottom: 5px;
+        }
+        
+        .product-details p {
+            color: #999;
+            font-size: 14px;
+        }
+        
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .quantity-btn {
+            width: 30px;
+            height: 30px;
+            background-color: #f0f2f5;
+            border: none;
+            border-radius: 50%;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .quantity-input {
+            width: 50px;
+            height: 30px;
+            text-align: center;
+            margin: 0 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        .price,
+        .subtotal {
+            font-weight: bold;
+            color: #e74c3c;
+        }
+        
+        .remove-btn {
+            background: none;
+            border: none;
+            color: #999;
+            cursor: pointer;
+            font-size: 18px;
+        }
+        
+        .remove-btn:hover {
+            color: #e74c3c;
+        }
+        
+        /* 结算区域 */
+        .checkout-section {
+            display: flex;
+            justify-content: space-between;
+            gap: 30px;
+        }
+        
+        .cart-summary {
+            flex: 1;
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .summary-title {
+            font-size: 20px;
+            color: #4a90e2;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f2f5;
+        }
+        
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+        }
+        
+        .summary-total {
+            font-weight: bold;
+            font-size: 18px;
+            color: #e74c3c;
+            border-top: 1px solid #eee;
+            margin-top: 10px;
+            padding-top: 15px;
+        }
+        
+        .checkout-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background-color: #4a90e2;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background-color 0.3s;
+        }
+        
+        .checkout-btn:hover {
+            background-color: #357ae8;
+        }
+        
+        .continue-shopping {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #4a90e2;
+            text-decoration: none;
+        }
+        
+        .continue-shopping:hover {
+            text-decoration: underline;
+        }
+        
+        .empty-cart {
+            text-align: center;
+            padding: 50px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .empty-cart-icon {
+            font-size: 60px;
+            color: #ddd;
+            margin-bottom: 20px;
+        }
+        
+        .empty-cart-text {
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+            }
+            
+            .nav-links {
+                margin: 15px 0;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .nav-links li {
+                margin: 5px 10px;
+            }
+            
+            .checkout-section {
+                flex-direction: column;
+            }
+            
+            .cart-table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .product-info {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .product-image {
+                margin-right: 0;
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <nav class="navbar">
+        <div class="logo">AI服装定制</div>
+        <ul class="nav-links">
+            <li><a href="首页.HTML">首页</a></li>
+            <li><a href="服装定制.html">服装定制</a></li>
+            <li><a href="#">AI技术介绍</a></li>
+            <li><a href="个人中心.HTML">个人中心</a></li>
+            <li><a href="#">留言反馈</a></li>
+            <li><a href="购物车.html">购物车</a></li>
+        </ul>
+        <div class="user-actions">
+            <input type="text" class="search-box" placeholder="搜索...">
+            <button class="login-btn">登录/注册</button>
+        </div>
+    </nav>
+
+    <!-- 主要内容 -->
+    <div class="container">
+        <h1 class="page-title">购物车</h1>
+        
+        <!-- 购物车表格 -->
+        <table class="cart-table">
+            <thead>
+                <tr>
+                    <th>商品信息</th>
+                    <th>单价</th>
+                    <th>数量</th>
+                    <th>小计</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        <div class="product-info">
+                            <img src="图片\西服1.jpg" alt="商务西装套装" class="product-image">
+                            <div class="product-details">
+                                <h3>商务西装套装</h3>
+                                <p>颜色: 黑色 | 尺寸: L | 定制选项: 标准版</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="price">¥1299</td>
+                    <td>
+                        <div class="quantity-control">
+                            <button class="quantity-btn minus">-</button>
+                            <input type="number" class="quantity-input" value="1" min="1">
+                            <button class="quantity-btn plus">+</button>
+                        </div>
+                    </td>
+                    <td class="subtotal">¥1299</td>
+                    <td>
+                        <button class="remove-btn">×</button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <div class="product-info">
+                            <img src="图片\T恤1.jpg" alt="休闲T恤" class="product-image">
+                            <div class="product-details">
+                                <h3>休闲T恤</h3>
+                                <p>颜色: 白色 | 尺寸: M | 定制选项: 印字</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="price">¥299</td>
+                    <td>
+                        <div class="quantity-control">
+                            <button class="quantity-btn minus">-</button>
+                            <input type="number" class="quantity-input" value="2" min="1">
+                            <button class="quantity-btn plus">+</button>
+                        </div>
+                    </td>
+                    <td class="subtotal">¥598</td>
+                    <td>
+                        <button class="remove-btn">×</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <!-- 结算区域 -->
+        <div class="checkout-section">
+            <div class="cart-summary">
+                <h2 class="summary-title">订单汇总</h2>
+                <div class="summary-row">
+                    <span>商品总价:</span>
+                    <span>¥1897</span>
+                </div>
+                <div class="summary-row">
+                    <span>运费:</span>
+                    <span>¥0</span>
+                </div>
+                <div class="summary-row">
+                    <span>优惠券:</span>
+                    <span>-¥100</span>
+                </div>
+                <div class="summary-row summary-total">
+                    <span>总计:</span>
+                    <span>¥1797</span>
+                </div>
+                <button class="checkout-btn">立即结算</button>
+                <a href="服装定制.html" class="continue-shopping">继续购物</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 数量增减功能
+            const minusButtons = document.querySelectorAll('.quantity-btn.minus');
+            const plusButtons = document.querySelectorAll('.quantity-btn.plus');
+            const quantityInputs = document.querySelectorAll('.quantity-input');
+            const removeButtons = document.querySelectorAll('.remove-btn');
+            
+            // 减少数量
+            minusButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const input = this.parentNode.querySelector('.quantity-input');
+                    let value = parseInt(input.value);
+                    if (value > 1) {
+                        input.value = value - 1;
+                        updateSubtotal(this.closest('tr'));
+                    }
+                });
+            });
+            
+            // 增加数量
+            plusButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const input = this.parentNode.querySelector('.quantity-input');
+                    let value = parseInt(input.value);
+                    input.value = value + 1;
+                    updateSubtotal(this.closest('tr'));
+                });
+            });
+            
+            // 手动输入数量
+            quantityInputs.forEach(input => {
+                input.addEventListener('change', function() {
+                    let value = parseInt(this.value);
+                    if (isNaN(value) || value < 1) {
+                        this.value = 1;
+                    }
+                    updateSubtotal(this.closest('tr'));
+                });
+            });
+            
+            // 删除商品
+            removeButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const row = this.closest('tr');
+                    row.style.opacity = '0';
+                    setTimeout(() => {
+                        row.remove();
+                        updateCartSummary();
+                    }, 300);
+                });
+            });
+            
+            // 更新小计
+            function updateSubtotal(row) {
+                const priceElement = row.querySelector('.price');
+                const quantityInput = row.querySelector('.quantity-input');
+                const subtotalElement = row.querySelector('.subtotal');
+                
+                const price = parseFloat(priceElement.textContent.replace('¥', ''));
+                const quantity = parseInt(quantityInput.value);
+                const subtotal = price * quantity;
+                
+                subtotalElement.textContent = '¥' + subtotal;
+                updateCartSummary();
+            }
+            
+            // 更新购物车汇总
+            function updateCartSummary() {
+                const rows = document.querySelectorAll('tbody tr');
+                let total = 0;
+                
+                rows.forEach(row => {
+                    const subtotalElement = row.querySelector('.subtotal');
+                    const subtotal = parseFloat(subtotalElement.textContent.replace('¥', ''));
+                    total += subtotal;
+                });
+                
+                // 更新总金额显示
+                const totalElement = document.querySelector('.summary-total span:last-child');
+                totalElement.textContent = '¥' + total;
+            }
+        });
+    </script>
+</body>
+</html>
